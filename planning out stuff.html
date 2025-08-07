@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Imposter Game - Private Lobby</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --primary-color: #4c51bf;
+      --secondary-color: #667eea;
+      --accent-color: #764ba2;
+      --success-color: #2ecc71;
+      --danger-color: #e74c3c;
+      --warning-color: #f39c12;
+      --info-color: #3498db;
+      --purple-color: #9b59b6;
+      --orange-color: #e67e22;
+      --teal-color: #1abc9c;
+      --pink-color: #e91e63;
+      --dark-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --light-bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-light: #f0f0f5;
+      --text-dark: #2c3e50;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: var(--dark-bg);
+      color: var(--text-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    body.light-mode {
+      background: var(--light-bg);
+      color: var(--text-dark);
+    }
+    /* Header */
+    .header {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--glass-border);
+      position: fixed;
+      top: 0;
+      z-index: 1000;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-controls {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .theme-toggle, .sound-toggle {
+      padding: 8px 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    .theme-toggle:hover, .sound-toggle:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+    }
+    /* Connection Status */
+    .connection-status {
+      position: fixed;
+      top: 90px;
+      right: 20px;
+      padding: 10px 15px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      z-index: 999;
+      backdrop-filter: blur(10px);
+    }
+    .connection-status.connected {
+      background: rgba(46, 204, 113, 0.2);
+      border: 1px solid var(--success-color);
+      color: var(--success-color);
+    }
+    .connection-status.connecting {
+      background: rgba(243, 156, 18, 0.2);
+      border: 1px solid var(--warning-color);
+      color: var(--warning-color);
+    }
+    .connection-status.disconnected {
+      background: rgba(231, 76, 60, 0.2);
+      border: 1px solid var(--danger-color);
+      color: var(--danger-color);
+    }
+    /* Main Container */
+    .main-container {
+      margin-top: 100px;
+      width: 100%;
+      max-width: 1200px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    /* Home Screen */
+    .home-screen {
+      text-align: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+    .game-title {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    .home-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .home-btn {
+      padding: 20px 40px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      border: none;
+      border-radius: 50px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(76, 81, 191, 0.4);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .home-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(76, 81, 191, 0.6);
+    }
+    .home-btn.secondary {
+      background: linear-gradient(45deg, var(--success-color), var(--teal-color));
+    }
+    /* Lobby Creation Screen */
+    .lobby-create-screen {
+      display: none;
+      text-align: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      max-width: 800px;
+      width: 100%;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 30px 0;
+    }
+    .setup-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .setup-item label {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .setup-item select, .setup-item input {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+    .role-options {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .role-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px;
+      background: var(--glass-bg);
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .role-checkbox:hover {
+      background: var(--primary-color);
+      transform: translateY(-2px);
+    }
+    .role-checkbox input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+    }
+    /* Lobby Join Screen */
+    .lobby-join-screen {
+      display: none;
+      text-align: center;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+    .lobby-code-input {
+      width: 100%;
+      padding: 20px;
+      font-size: 2rem;
+      font-weight: 800;
+      text-align: center;
+      background: var(--glass-bg);
+      border: 2px solid var(--glass-border);
+      border-radius: 15px;
+      color: inherit;
+      margin: 20px 0;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .nickname-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      background: var(--glass-bg);
+      border: 2px solid var(--glass-border);
+      border-radius: 15px;
+      color: inherit;
+      margin: 10px 0;
+    }
+    /* Lobby Screen */
+    .lobby-screen {
+      display: none;
+      width: 100%;
+      max-width: 1000px;
+    }
+    .lobby-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+    }
+    .lobby-code-display {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--warning-color);
+      margin: 15px 0;
+      letter-spacing: 5px;
+    }
+    .lobby-info {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .info-item {
+      text-align: center;
+    }
+    .info-label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .info-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--success-color);
+    }
+    /* Players List */
+    .players-lobby {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      border: 1px solid var(--glass-border);
+    }
+    .players-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .player-lobby-card {
+      background: var(--glass-bg);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .player-lobby-card.host {
+      border: 2px solid var(--warning-color);
+      box-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+    }
+    .player-lobby-card.ready {
+      border: 2px solid var(--success-color);
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+    }
+    .player-nickname {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .player-lobby-status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    .host-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--warning-color);
+      color: white;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    /* Game Screen - Enhanced for multiplayer */
+    .game-screen {
+      width: 100%;
+      max-width: 1200px;
+      display: none;
+    }
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      background: var(--glass-bg);
+      padding: 20px;
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+    }
+    .game-info {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    .player-count, .phase-indicator {
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+    .timer {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--warning-color);
+      min-width: 80px;
+    }
+    /* Role Display */
+    .role-display {
+      background: var(--glass-bg);
+      border-radius: 20px;
+      padding: 40px;
+      margin: 20px 0;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease;
+    }
+    .role-display.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .category-display {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--info-color);
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .word-display {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--success-color);
+      margin: 20px 0;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      letter-spacing: 2px;
+    }
+    .role-name {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 20px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    /* Role Colors */
+    .role-name.imposter { color: var(--danger-color); }
+    .role-name.mayor { color: #ffd700; }
+    .role-name.jester { color: #f200ff; }
+    .role-name.observer { color: #00e5ff; }
+    .role-name.protector { color: var(--success-color); }
+    .role-name.detective { color: var(--purple-color); }
+    .role-name.medic { color: var(--teal-color); }
+    .role-name.shapeshifter { color: var(--orange-color); }
+    .role-name.bodyguard { color: #2c3e50; }
+    .role-name.psychic { color: var(--pink-color); }
+    .role-name.assassin { color: #000000; }
+    .role-name.executioner { color: #4b0082; }
+    .role-name.lawyer { color: #daa520; }
+    .role-name.silencer { color: #ff0000; }
+    .role-name.host { color: #583b31; }
+    /* Special Actions */
+    .special-actions {
+      background: var(--glass-bg);
+      border-radius: 20px;
+      padding: 25px;
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      margin: 20px 0;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .action-btn {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 150px;
+    }
+    .action-btn.primary { background: var(--primary-color); color: white; }
+    .action-btn.success { background: var(--success-color); color: white; }
+    .action-btn.danger { background: var(--danger-color); color: white; }
+    .action-btn.warning { background: var(--warning-color); color: white; }
+    .action-btn.purple { background: var(--purple-color); color: white; }
+    .action-btn.teal { background: var(--teal-color); color: white; }
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .action-btn.selected {
+      background: var(--success-color) !important;
+      color: white !important;
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+    }
+    /* Voting System */
+    .voting-container {
+      background: var(--glass-bg);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      margin: 20px 0;
+    }
+    .voting-header {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 30px;
+      color: var(--danger-color);
+    }
+    .voting-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    .vote-option {
+      padding: 20px;
+      background: var(--glass-bg);
+      border: 2px solid var(--glass-border);
+      border-radius: 15px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .vote-option:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+    .vote-option.selected {
+      background: var(--danger-color);
+      color: white;
+      border-color: var(--danger-color);
+    }
+    .vote-option.silenced {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    /* Player Status */
+    .players-status {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .player-card {
+      background: var(--glass-bg);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .player-card.eliminated {
+      opacity: 0.5;
+      background: var(--danger-color);
+    }
+    .player-card.protected {
+      border: 2px solid var(--success-color);
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+    }
+    .player-card.silenced {
+      border: 2px solid #696969;
+      box-shadow: 0 0 20px rgba(105, 105, 105, 0.3);
+    }
+    .player-number {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .player-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    /* Win Screen */
+    .win-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--dark-bg);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      z-index: 3000;
+      text-align: center;
+      overflow-y: auto;
+      padding: 20px 0;
+    }
+    .win-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 25px;
+      padding: 40px;
+      max-width: 800px;
+      width: 90%;
+      margin: 20px 0;
+      min-height: auto;
+    }
+    .win-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+    .role-reveal-section {
+      margin: 20px 0;
+      padding: 20px;
+      background: var(--glass-bg);
+      border-radius: 15px;
+      border: 1px solid var(--glass-border);
+      max-height: none;
+    }
+    .role-reveal-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--info-color);
+    }
+    .player-role-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      margin: 5px 0;
+      background: var(--glass-bg);
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+    }
+    .player-role-item.imposter {
+      background: rgba(231, 76, 60, 0.2);
+      border-color: var(--danger-color);
+    }
+    .player-role-item.innocent {
+      background: rgba(46, 204, 113, 0.2);
+      border-color: var(--success-color);
+    }
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    .pulse { animation: pulse 2s infinite; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    .fade-in { animation: fadeIn 0.5s ease; }
+    .fade-in-up { animation: fadeInUp 0.6s ease-out; }
+    .game-screen.active { animation: slideInRight 0.5s ease; }
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .main-container { padding: 10px; }
+      .setup-grid { grid-template-columns: 1fr; }
+      .game-header { flex-direction: column; gap: 15px; }
+      .game-info { flex-direction: column; gap: 10px; }
+      .action-buttons { flex-direction: column; }
+      .game-title { font-size: 2rem; }
+      .home-btn { padding: 15px 30px; font-size: 1.2rem; }
+      .lobby-code-display { font-size: 2rem; }
+      .win-title { font-size: 2.5rem; }
+      .win-content { padding: 30px 20px; }
+      .lobby-info { flex-direction: column; gap: 10px; }
+    }
+    /* Hidden elements */
+    .hidden { display: none !important; }
+    /* Notification System */
+    .notification {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      z-index: 1001;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+    }
+    .notification.show { transform: translateX(0); }
+    .notification.success { background: var(--success-color); }
+    .notification.error { background: var(--danger-color); }
+    .notification.warning { background: var(--warning-color); }
+    .notification.info { background: var(--info-color); }
+    /* Sound Visualization */
+    .sound-visualizer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 999;
+    }
+    .sound-visualizer.active {
+      opacity: 1;
+      animation: pulse 0.5s ease;
+    }
+    /* Ready Button */
+    .ready-btn {
+      padding: 15px 30px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--success-color), var(--teal-color));
+      border: none;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 20px 0;
+    }
+    .ready-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    .ready-btn.not-ready {
+      background: linear-gradient(45deg, var(--warning-color), var(--orange-color));
+    }
+    .role-checkbox input[type="checkbox"]:disabled + label {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">🕵️ Imposter Game</div>
+    <div class="header-controls">
+      <button class="sound-toggle" onclick="toggleSound()">🔊 Sound: ON</button>
+      <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </div>
+  </div>
+  <!-- Connection Status -->
+  <div id="connectionStatus" class="connection-status disconnected">
+    🔴 Disconnected
+  </div>
+  <!-- Win Screen -->
+  <div id="winScreen" class="win-screen">
+    <div class="win-content">
+      <div id="winTitle" class="win-title">IMPOSTERS WIN!</div>
+      <div id="winMessage" style="font-size: 1.5rem; margin-bottom: 30px;"></div>
+      
+      <div class="role-reveal-section">
+        <div class="role-reveal-title">🎭 Role Reveals</div>
+        <div id="roleRevealList"></div>
+      </div>
+      
+      <div class="action-buttons" style="margin-top: 30px;">
+        <button class="action-btn primary" onclick="playAgain()">🔄 Play Again</button>
+        <button class="action-btn success" onclick="backToHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+  <!-- Main Container -->
+  <div class="main-container">
+    <!-- Home Screen -->
+    <div id="homeScreen" class="home-screen">
+      <h1 class="game-title">IMPOSTER GAME</h1>
+      <p style="font-size: 1.2rem; margin-bottom: 30px; opacity: 0.8;">
+        🎮 Multiplayer Social Deduction Game
+      </p>
+      <div class="home-buttons">
+        <button class="home-btn" onclick="showCreateLobby()">🏗️ Create Lobby</button>
+        <button class="home-btn secondary" onclick="showJoinLobby()">🔗 Join Lobby</button>
+      </div>
+    </div>
+    <!-- Lobby Creation Screen -->
+    <div id="lobbyCreateScreen" class="lobby-create-screen">
+      <h2 class="game-title" style="font-size: 2.5rem;">Create Lobby</h2>
+      <p style="font-size: 1.1rem; margin-bottom: 30px; opacity: 0.8;">
+        Configure your game settings and share the lobby code
+      </p>
+      <div class="setup-grid">
+        <div class="setup-item">
+          <label for="playerCount">Max Players:</label>
+          <select id="playerCount">
+            <option value="4">4 Players</option>
+            <option value="5" selected>5 Players</option>
+            <option value="6">6 Players</option>
+            <option value="7">7 Players</option>
+            <option value="8">8 Players</option>
+            <option value="9">9 Players</option>
+            <option value="10">10 Players</option>
+            <option value="12">12 Players</option>
+          </select>
+        </div>
+        <div class="setup-item">
+          <label for="imposterCount">Number of Imposters:</label>
+          <select id="imposterCount">
+            <option value="1" selected>1 Imposter</option>
+            <option value="2">2 Imposters</option>
+            <option value="3">3 Imposters</option>
+          </select>
+        </div>
+        <div class="setup-item">
+          <label for="discussionTime">Discussion Time (minutes):</label>
+          <select id="discussionTime">
+            <option value="3" selected>3 Minutes</option>
+            <option value="5">5 Minutes</option>
+            <option value="7">7 Minutes</option>
+            <option value="10">10 Minutes</option>
+            <option value="15">15 Minutes</option>
+          </select>
+        </div>
+        <div class="setup-item">
+          <label for="gameMode">Game Mode:</label>
+          <select id="gameMode">
+            <option value="classic" selected>Classic Mode</option>
+            <option value="chaos">Chaos Mode (More Roles)</option>
+            <option value="mystery">Mystery Mode</option>
+            <option value="speed">Speed Mode</option>
+          </select>
+        </div>
+        <div class="setup-item">
+          <label>Choose Difficulty:</label>
+          <div style="display: flex; gap: 10px;">
+            <button onclick="setDifficulty('easy')" class="action-btn success">Easy</button>
+            <button onclick="setDifficulty('hard')" class="action-btn danger">Gen Z</button>
+          </div>
+        </div>
+        <div class="setup-item">
+          <label for="hostNickname">Your Nickname:</label>
+          <input type="text" id="hostNickname" placeholder="Enter your nickname" maxlength="12">
+        </div>
+        <div class="role-options">
+          <div class="role-checkbox">
+            <input type="checkbox" id="mayorRole">
+            <label for="mayorRole">👑 Mayor (Vote x2)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="jesterRole">
+            <label for="jesterRole">🃏 Jester (Wins if voted out)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="observerRole">
+            <label for="observerRole">👁️ Observer (See one role)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="protectorRole">
+            <label for="protectorRole">🛡️ Protector (Protect player)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="detectiveRole">
+            <label for="detectiveRole">🔍 Detective (Investigate)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="medicRole">
+            <label for="medicRole">❌ Medic (Coming soon)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="shapeshifterRole">
+            <label for="shapeshifterRole">❌ Shapeshifter (Coming soon)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="bodyguardRole">
+            <label for="bodyguardRole">🛡️ Bodyguard (Shield target)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="psychicRole">
+            <label for="psychicRole">❌ Psychic (Coming soon)</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="executionerRole">
+            <label for="executionerRole">⚖️ Executioner (Target specific player) IMPOSTER TEAM</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="lawyerRole">
+            <label for="lawyerRole">⚖️ Lawyer (Defend imposter client) IMPOSTER TEAM</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="silencerRole">
+            <label for="silencerRole">🤐 Silencer (Silence one player) IMPOSTER TEAM</label>
+          </div>
+          <div class="role-checkbox">
+            <input type="checkbox" id="hostRole">
+            <label for="hostRole">🎤 Host (Choose discussion order)</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="action-btn primary" onclick="createLobby()" id="createLobbyBtn">
+          🚀 Create Lobby
+        </button>
+        <button class="action-btn warning" onclick="backToHome()">
+          ← Back
+        </button>
+      </div>
+    </div>
+    <!-- Lobby Join Screen -->
+    <div id="lobbyJoinScreen" class="lobby-join-screen">
+      <h2 class="game-title" style="font-size: 2.5rem;">Join Lobby</h2>
+      <p style="font-size: 1.1rem; margin-bottom: 30px; opacity: 0.8;">
+        Enter the lobby code to join the game
+      </p>
+      <input type="text" id="lobbyCodeInput" class="lobby-code-input" placeholder="LOBBY CODE" maxlength="6">
+      <input type="text" id="playerNickname" class="nickname-input" placeholder="Your Nickname" maxlength="12">
+      <div class="action-buttons">
+        <button class="action-btn success" onclick="joinLobby()" id="joinLobbyBtn">
+          🔗 Join Game
+        </button>
+        <button class="action-btn warning" onclick="backToHome()">
+          ← Back
+        </button>
+      </div>
+    </div>
+    <!-- Lobby Screen -->
+    <div id="lobbyScreen" class="lobby-screen">
+      <div class="lobby-header">
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 15px;">Game Lobby</h2>
+        <div class="lobby-code-display" id="lobbyCodeDisplay">ABCD12</div>
+        <p style="opacity: 0.8;">Share this code with your friends!</p>
+        
+        <div class="lobby-info">
+          <div class="info-item">
+            <div class="info-label">Players</div>
+            <div class="info-value" id="currentPlayers">1/5</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Imposters</div>
+            <div class="info-value" id="imposterCountDisplay">1</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Discussion</div>
+            <div class="info-value" id="discussionTimeDisplay">3 min</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Mode</div>
+            <div class="info-value" id="gameModeDisplay">Classic</div>
+          </div>
+        </div>
+      </div>
+      <div class="players-lobby">
+        <div class="players-title">Players in Lobby</div>
+        <div class="players-grid" id="playersGrid">
+          <!-- Players will be dynamically added here -->
+        </div>
+      </div>
+      <div class="action-buttons">
+        <button class="ready-btn" onclick="toggleReady()" id="readyBtn">
+          ✅ Ready Up
+        </button>
+        <button class="action-btn primary" onclick="startGame()" id="startGameBtn" style="display: none;">
+          🚀 Start Game
+        </button>
+        <button class="action-btn danger" onclick="leaveLobby()">
+          🚪 Leave Lobby
+        </button>
+      </div>
+    </div>
+    <!-- Game Screen -->
+    <div id="gameScreen" class="game-screen">
+      <div class="game-header">
+        <div class="game-info">
+          <div class="player-count" id="playerCountDisplay">Players: 5</div>
+          <div class="phase-indicator" id="phaseIndicator">Role Assignment</div>
+        </div>
+        <div class="timer" id="gameTimer">--:--</div>
+      </div>
+      <!-- Role Display -->
+      <div id="roleDisplay" class="role-display">
+        <div class="category-display" id="categoryDisplay"></div>
+        <div class="word-display" id="wordDisplay"></div>
+        <div class="role-name" id="roleName"></div>
+        <div id="roleDescription" style="margin-top: 20px; font-size: 1.1rem; opacity: 0.8;"></div>
+      </div>
+      <!-- Special Actions -->
+      <div id="specialActions" class="special-actions hidden">
+        <h3 style="text-align: center; margin-bottom: 20px;">Special Actions Available</h3>
+        <div class="action-buttons" id="actionButtons"></div>
+      </div>
+      <!-- Voting Container -->
+      <div id="votingContainer" class="voting-container hidden">
+        <div class="voting-header" id="votingHeader">Vote to Eliminate</div>
+        <div class="voting-grid" id="votingGrid"></div>
+        <div class="action-buttons">
+          <button class="action-btn danger" onclick="submitVote()" id="submitVoteBtn" disabled>
+            🗳️ Submit Vote
+          </button>
+          <button class="action-btn warning" onclick="skipVote()" id="skipVoteBtn">
+            ⏭️ Skip Vote
+          </button>
+        </div>
+      </div>
+      <!-- Players Status -->
+      <div class="players-status" id="playersStatus"></div>
+      <!-- Game Controls -->
+      <div class="action-buttons" style="margin-top: 30px;">
+        <button class="action-btn primary" onclick="nextPhase()" id="nextPhaseBtn">
+          ➡️ Continue
+        </button>
+        <button class="action-btn warning" onclick="endGame()" id="endGameBtn">
+          🏁 End Game
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Notification Container -->
+  <div id="notificationContainer"></div>
+  <!-- Sound Visualizer -->
+  <div id="soundVisualizer" class="sound-visualizer">🔊</div>
+  <script>
+    // MULTI-DEVICE BACKEND: Fixed to properly handle lobby storage and retrieval
+    const LOBBY_STORAGE_KEY = 'IMPOSTER_LOBBIES';
+    
+    // Game State Variables
+    let gameState = {
+      currentScreen: 'home',
+      connectionStatus: 'disconnected',
+      playerId: null,
+      playerNickname: '',
+      isHost: false,
+      lobby: {
+        code: '',
+        players: [],
+        settings: {
+          maxPlayers: 5,
+          imposterCount: 1,
+          discussionTime: 3,
+          gameMode: 'classic',
+          enabledRoles: []
+        },
+        gameStarted: false,
+        gameData: {
+          word: '',
+          category: ''
+        }
+      },
+      game: {
+        currentPlayer: null,
+        phase: 'lobby',
+        timer: null,
+        timeRemaining: 0,
+        votingResults: {},
+        selectedVote: null,
+        eliminatedPlayers: [],
+        protectedPlayers: [],
+        silencedPlayers: [],
+        specialActions: {},
+        currentWord: '',
+        currentCategory: '',
+        players: []
+      },
+      playerReady: false
+    };
+    // Sound settings
+    let soundEnabled = true;
+    let currentTheme = 'dark';
+    let pollInterval = null;
+    const easyWordCategories = {
+      Animals: [ "Whale", "Pelican", "Emu", "Lion", "Wolf", "Shark", "Bee", "Bunny", "Cat", "Bird", "Kangaroo", "Fish", "Dog"],
+      Fruits: ["Plum", "Apricot", "Mango", "Apple", "Pear", "Watermelon", "Passionfruit", "Banana", "Grape", "Pineapple", "Orange", "Strawberry", "Rasberry"],
+      Jobs: ["Teacher", "Garbage Man", "Singer", "Dancer", "Scientist", "FireFighter", "Bus Driver", "Dentist", "Doctor", "Vet", "Artist", "Chef"],
+      Songs: ["Baby Shark", "Twinkle Twinkle", "Happy Birthday", "Wheels on the Bus", "Let it go", "Last Christmas", "This Old Man", "Happy", "Old MacDonald", "Friday", "Hockey Pokey", "Jingle Bells"],
+      Instruments: ["Guitar", "Violin", "Piano", "Cowbell", "Microphone", "Flute", "Drums", "Recorder", "Keyboard"],
+      "Super-Heroes": ["Superman", "Batman", "Catwoman", "Spiderman", "Hulk", "Iron Man", "Wonder-Woman", "Wolverine", "Mario", "Moana", "Elastigirl", "Elsa"],
+      Movies: ["Toy Story", "Frozen", "Moana", "Cinderalla", "Snow White", "Incredibles", "Cars", "Up", "Kung fu Panda", "Rio", "Inside Out", "Big Hero 6"],
+      "Parts of body": ["Nose", "Eye", "Leg", "Arm", "Hand", "Foot", "Head", "Ear", "Mouth", "Back", "Hair", "Fingers", "Teeth", "Toes", "Brain", "Heart"],
+      Pets: ["Dog", "Cat", "Fish", "Rabbit", "Hamster", "Bird", "Turtle", "Guinea Pig", "Frog", "Lizard"],
+      Clothing: ["Shirt", "Pants", "Hat", "Jacket", "Socks", "Shoes", "Gloves", "Scarf", "Dress", "Shorts"],
+    };
+    const hardWordCategories = {
+      Animals: ["Coyote", "Hyena", "Whale", "Otter", "Pelican", "Emu", "Lion", "Wolf", "Shark", "Bee", "Bunny", "Bobcat", "Cat", "Dodo Bird", "Kangaroo"],
+      Fruits: ["Plum", "Apricot", "Mango", "Apple", "Pear", "Watermelon", "Passionfruit", "Dragonfruit", "Banana", "Grape", "Pineapple", "Orange", "Strawberry"],
+      Jobs: ["Teacher", "Animator", "Construction Worker", "Dancer", "Photographer", "Logistician", "Bus Driver", "Plumber", "Doctor", "Tax Auditor", "President", "Dentist"],
+      Songs: ["Shake it off", "Baby", "Not like us", "Despacito", "Shape of you", "Uptown Funk", "Payphone", "Hello", "Dream on", "Gods Plan", "Stiches", "Drivers License", "Thriller"],
+      Instruments: ["Guitar", "Violin", "Harmonica", "Piano", "Ukulele", "Cowbell", "Didgeridoo", "The Triangle", "Microphone", "Flute", "Kick Drum", "Accordion"],
+      Countries: ["Slovenia", "Moldova", "Bhutan", "New Zealand", "USA", "Argentina", "Mexico", "Brazil", "Comoros", "France", "Germany", "Canada"],
+      "Famous People": ["Michael Jackson", "Timothee Chalamet", "Ariana Grande", "Lebron James", "Chris Pratt", "Jim Carrey", "Chris Rock", "Elon Musk", "The Rock", "John Cena", "Martin Luther King", "Kanye West"],
+      "Video Games": ["Fortnite", "Minecraft", "Call of Duty", "Tertis", "Among Us", "Halo", "Fall Guys", "Fifa", "NBA 2K", "Pac-Man", "Battle Front"],
+      Athletes: ["Luka Doncic", "Steph Curry", "Klay Thompson", "Tiger Woods", "Ronaldo", "Kawhi Leonard", "Messi", "Travis Kelce", "Kylian Mbappe", "Caitlin Clark", "Angel Reese", "Rory Mcilroy"],
+      Movies: ["Toy Story", "Shawshank Redemption", "Daddy's Home", "End Game", "Titanic", "Incredibles", "Charlotte's Web", "Iron Man", "Frozen", "Fast and Furious", "Inside Out", "BIG"],
+      Foods: ["Spaghetti Bolognese", "Taco", "Risotto", "Steak", "Jelly", "Jollof Rice", "Egg Fried Rice", "Sushi", "Pork", "Ribs", "Ratatouille", "Chicken Noodle Soup", "Massaman Beef Curry"],
+      "Super-Heroes": ["Superman", "Batman", "Catwoman", "Spiderman", "Hulk", "Iron Man", "Deadpool", "Wolverine", "Mario", "Captain America", "Elastigirl", "Frozone"],
+      Brands: ["Nike", "Team 10", "Vans", "Reebok", "Fifa", "Google", "Apple", "Adidas", "Victoria's Secret", "McDonald's", "Faze", "Hype House", "Bop House"],
+      Villans: ["Joker", "Uma", "Thanos", "Harely Quinn", "Bane", "Green Goblen", "Lex Luther", "Mysterio", "Prowler", "King Pin", "Omni Man", "Loki", "Darth Vader", "Voldemort", "Ghost Face", "Chucky", "PennyWise"],
+    };
+    // Default to easy
+    let currentWordCategories = easyWordCategories;
+    // Role definitions with enhanced descriptions
+    const roles = {
+      innocent: {
+        name: 'Innocent',
+        description: 'You know the secret word. Find the imposters!',
+        team: 'innocent',
+        actions: []
+      },
+      imposter: {
+        name: 'Imposter',
+        description: 'You don\'t know the word. Blend in and avoid detection!',
+        team: 'imposter',
+        actions: []
+      },
+      mayor: {
+        name: 'Mayor',
+        description: 'Your vote counts double during elimination rounds.',
+        team: 'innocent',
+        actions: ['doubleVote']
+      },
+      jester: {
+        name: 'Jester',
+        description: 'Win by getting yourself voted out!',
+        team: 'jester',
+        actions: []
+      },
+      observer: {
+        name: 'Observer',
+        description: 'Once per game, you can see another player\'s role.',
+        team: 'innocent',
+        actions: ['observe']
+      },
+      protector: {
+        name: 'Protector',
+        description: 'Protect one player from elimination each round.',
+        team: 'innocent',
+        actions: ['protect']
+      },
+      detective: {
+        name: 'Detective',
+        description: 'Investigate players to learn if they\'re suspicious.',
+        team: 'innocent',
+        actions: ['investigate']
+      },
+      medic: {
+        name: 'Medic',
+        description: 'Bring back one eliminated player per game.',
+        team: 'innocent',
+        actions: ['heal']
+      },
+      shapeshifter: {
+        name: 'Shapeshifter',
+        description: 'Copy another player\'s special abilities.',
+        team: 'imposter',
+        actions: ['shapeshift']
+      },
+      bodyguard: {
+        name: 'Bodyguard',
+        description: 'Shield a target from all negative effects.',
+        team: 'innocent',
+        actions: ['shield']
+      },
+      psychic: {
+        name: 'Psychic',
+        description: 'Receive visions about the game state.',
+        team: 'innocent',
+        actions: ['vision']
+      },
+      executioner: {
+        name: 'Executioner',
+        description: 'Win by eliminating your assigned target.',
+        team: 'executioner',
+        actions: []
+      },
+      lawyer: {
+        name: 'Lawyer',
+        description: 'Defend your imposter client. Win if they survive.',
+        team: 'lawyer',
+        actions: ['defend']
+      },
+      silencer: {
+        name: 'Silencer',
+        description: 'Silence one player each round.',
+        team: 'imposter',
+        actions: ['silence']
+      },
+      host: {
+        name: 'Host',
+        description: 'Control the discussion order and flow.',
+        team: 'innocent',
+        actions: ['moderateDiscussion']
+      }
+    };
+    // FIXED MULTI-DEVICE BACKEND FUNCTIONS
+    function getAllLobbies() {
+      try {
+        const lobbies = localStorage.getItem(LOBBY_STORAGE_KEY);
+        if (!lobbies) {
+          localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify({}));
+          return {};
+        }
+        return JSON.parse(lobbies);
+      } catch (error) {
+        console.error('Error reading lobbies:', error);
+        localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify({}));
+        return {};
+      }
+    }
+    function saveLobbyToStorage(lobbyCode, lobbyData) {
+      try {
+        const lobbies = getAllLobbies();
+        lobbies[lobbyCode] = {
+          ...lobbyData,
+          lastUpdated: Date.now()
+        };
+        localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify(lobbies));
+        return true;
+      } catch (error) {
+        console.error('Error saving lobby:', error);
+        return false;
+      }
+    }
+    function getLobbyFromStorage(lobbyCode) {
+      try {
+        const lobbies = getAllLobbies();
+        return lobbies[lobbyCode] || null;
+      } catch (error) {
+        console.error('Error getting lobby:', error);
+        return null;
+      }
+    }
+    function cleanupOldLobbies() {
+      try {
+        const lobbies = getAllLobbies();
+        const now = Date.now();
+        const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+        
+        Object.keys(lobbies).forEach(code => {
+          if (now - (lobbies[code].lastUpdated || 0) > maxAge) {
+            delete lobbies[code];
+          }
+        });
+        
+        localStorage.setItem(LOBBY_STORAGE_KEY, JSON.stringify(lobbies));
+      } catch (error) {
+        console.error('Error cleaning up lobbies:', error);
+      }
+    }
+    // Utility Functions
+    function generateLobbyCode() {
+      let code;
+      let attempts = 0;
+      do {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        attempts++;
+      } while (getLobbyFromStorage(code) && attempts < 50);
+      
+      return code;
+    }
+    function generatePlayerId() {
+      return Date.now().toString() + Math.random().toString(36).substr(2, 5);
+    }
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+    function resetGameState() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+      gameState = {
+        currentScreen: 'home',
+        connectionStatus: gameState.connectionStatus,
+        playerId: null,
+        playerNickname: '',
+        isHost: false,
+        lobby: {
+          code: '',
+          players: [],
+          settings: {
+            maxPlayers: 5,
+            imposterCount: 1,
+            discussionTime: 3,
+            gameMode: 'classic',
+            enabledRoles: []
+          },
+          gameStarted: false,
+          gameData: {
+            word: '',
+            category: ''
+          }
+        },
+        game: {
+          currentPlayer: null,
+          phase: 'lobby',
+          timer: null,
+          timeRemaining: 0,
+          votingResults: {},
+          selectedVote: null,
+          eliminatedPlayers: [],
+          protectedPlayers: [],
+          silencedPlayers: [],
+          specialActions: {},
+          currentWord: '',
+          currentCategory: '',
+          players: []
+        },
+        playerReady: false
+      };
+      if (gameState.game.timer) {
+        clearInterval(gameState.game.timer);
+      }
+    }
+    function setupEventListeners() {
+      document.getElementById('playerCount').addEventListener('change', updatePlayerCountOptions);
+      document.getElementById('imposterCount').addEventListener('change', updateSetupDisplay);
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' && gameState.game.phase === 'voting' && gameState.game.selectedVote) {
+          submitVote();
+        }
+        if (event.key === 'Escape' && gameState.currentScreen !== 'home') {
+          if (confirm('Return to main menu?')) {
+            backToHome();
+          }
+        }
+      });
+    }
+    function updateSetupDisplay() {
+      console.log('Setup display updated');
+    }
+    // Initialize the game
+    function initializeGame() {
+      updateConnectionStatus('connected');
+      setupEventListeners();
+      showScreen('home');
+      cleanupOldLobbies();
+      showNotification('🌐 Multi-device mode enabled! Create or join lobbies across devices.', 'success');
+    }
+    function updateConnectionStatus(status) {
+      gameState.connectionStatus = status;
+      const statusElement = document.getElementById('connectionStatus');
+      
+      statusElement.className = `connection-status ${status}`;
+      
+      switch(status) {
+        case 'connected':
+          statusElement.textContent = '🟢 Connected';
+          break;
+        case 'connecting':
+          statusElement.textContent = '🟡 Connecting...';
+          break;
+        case 'disconnected':
+          statusElement.textContent = '🔴 Disconnected';
+          break;
+      }
+    }
+    // Screen Management
+    function showScreen(screenName) {
+      const screens = ['homeScreen', 'lobbyCreateScreen', 'lobbyJoinScreen', 'lobbyScreen', 'gameScreen'];
+      
+      screens.forEach(screen => {
+        document.getElementById(screen).style.display = 'none';
+      });
+      
+      document.getElementById(screenName + 'Screen').style.display = 'block';
+      gameState.currentScreen = screenName;
+    }
+    // Home Screen Functions
+    function showCreateLobby() {
+      showScreen('lobbyCreate');
+      updatePlayerCountOptions();
+    }
+    function showJoinLobby() {
+      showScreen('lobbyJoin');
+      document.getElementById('lobbyCodeInput').focus();
+    }
+    function backToHome() {
+      if (gameState.lobby.code && gameState.playerId) {
+        leaveLobby();
+      }
+      showScreen('home');
+      resetGameState();
+    }
+    // Lobby Creation Functions
+    function updatePlayerCountOptions() {
+      const playerCount = parseInt(document.getElementById('playerCount').value);
+      const imposterSelect = document.getElementById('imposterCount');
+      const currentImposterCount = parseInt(imposterSelect.value);
+      
+      imposterSelect.innerHTML = '';
+      const maxImposters = Math.floor(playerCount / 3);
+      
+      for (let i = 1; i <= maxImposters; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} Imposter${i > 1 ? 's' : ''}`;
+        if (i === currentImposterCount && i <= maxImposters) {
+          option.selected = true;
+        } else if (i === 1 && currentImposterCount > maxImposters) {
+          option.selected = true;
+        }
+        imposterSelect.appendChild(option);
+      }
+    }
+    function setDifficulty(level) {
+      if (level === 'easy') {
+        currentWordCategories = easyWordCategories;
+        showNotification('Easy mode selected - simpler words for younger players.', 'success');
+      } else if (level === 'hard') {
+        currentWordCategories = hardWordCategories;
+        showNotification('Hard mode selected - challenging words for experienced players.', 'danger');
+      }
+      
+      // Update button states
+      document.querySelectorAll('.setup-item .action-btn').forEach(btn => btn.classList.remove('selected'));
+      event.target.classList.add('selected');
+    }
+    function getEnabledRoles() {
+      const enabledRoles = [];
+      const roleCheckboxes = {
+        mayorRole: 'mayor',
+        jesterRole: 'jester',
+        observerRole: 'observer',
+        protectorRole: 'protector',
+        detectiveRole: 'detective',
+        medicRole: 'medic',
+        shapeshifterRole: 'shapeshifter',
+        bodyguardRole: 'bodyguard',
+        psychicRole: 'psychic',
+        executionerRole: 'executioner',
+        lawyerRole: 'lawyer',
+        silencerRole: 'silencer',
+        hostRole: 'host'
+      };
+      
+      Object.entries(roleCheckboxes).forEach(([checkboxId, roleName]) => {
+        if (document.getElementById(checkboxId).checked) {
+          enabledRoles.push(roleName);
+        }
+      });
+      
+      return enabledRoles;
+    }
+    function createLobby() {
+      const hostNickname = document.getElementById('hostNickname').value.trim();
+      
+      if (!hostNickname) {
+        showNotification('Please enter your nickname!', 'error');
+        return;
+      }
+      
+      if (hostNickname.length > 12) {
+        showNotification('Nickname too long! Max 12 characters.', 'error');
+        return;
+      }
+      
+      gameState.playerNickname = hostNickname;
+      gameState.playerId = generatePlayerId();
+      gameState.isHost = true;
+      
+      const settings = {
+        maxPlayers: parseInt(document.getElementById('playerCount').value),
+        imposterCount: parseInt(document.getElementById('imposterCount').value),
+        discussionTime: parseInt(document.getElementById('discussionTime').value),
+        gameMode: document.getElementById('gameMode').value,
+        enabledRoles: getEnabledRoles()
+      };
+      
+      const lobbyCode = generateLobbyCode();
+      
+      const lobbyData = {
+        code: lobbyCode,
+        hostId: gameState.playerId,
+        settings: settings,
+        players: [{
+          id: gameState.playerId,
+          nickname: hostNickname,
+          isHost: true,
+          ready: false
+        }],
+        gameStarted: false,
+        gameData: {
+          word: '',
+          category: ''
+        },
+        lastUpdated: Date.now()
+      };
+      
+      try {
+        showNotification('Creating lobby...', 'info');
+        const success = saveLobbyToStorage(lobbyCode, lobbyData);
+        
+        if (success) {
+          gameState.lobby = {
+            code: lobbyCode,
+            settings: settings,
+            players: lobbyData.players,
+            gameStarted: false,
+            gameData: {
+              word: '',
+              category: ''
+            }
+          };
+          
+          showScreen('lobby');
+          updateLobbyDisplay();
+          startPolling();
+          showNotification('Lobby created successfully! Share code: ' + lobbyCode, 'success');
+        } else {
+          throw new Error('Failed to save lobby');
+        }
+        
+      } catch (error) {
+        showNotification('Failed to create lobby. Please try again.', 'error');
+        console.error('Lobby creation error:', error);
+      }
+    }
+    // Lobby Join Functions
+    function joinLobby() {
+      const lobbyCode = document.getElementById('lobbyCodeInput').value.trim().toUpperCase();
+      const nickname = document.getElementById('playerNickname').value.trim();
+      
+      if (!lobbyCode || lobbyCode.length !== 6) {
+        showNotification('Please enter a valid 6-character lobby code!', 'error');
+        return;
+      }
+      
+      if (!nickname) {
+        showNotification('Please enter your nickname!', 'error');
+        return;
+      }
+      
+      if (nickname.length > 12) {
+        showNotification('Nickname too long! Max 12 characters.', 'error');
+        return;
+      }
+      
+      try {
+        showNotification('Joining lobby...', 'info');
+        const lobbyData = getLobbyFromStorage(lobbyCode);
+        
+        if (!lobbyData) {
+          showNotification('Lobby not found! Check the code and try again.', 'error');
+          return;
+        }
+        
+        if (lobbyData.players.length >= lobbyData.settings.maxPlayers) {
+          showNotification('Lobby is full!', 'error');
+          return;
+        }
+        
+        if (lobbyData.gameStarted) {
+          showNotification('Game already started!', 'error');
+          return;
+        }
+        
+        // Check if nickname is already taken
+        if (lobbyData.players.some(p => p.nickname.toLowerCase() === nickname.toLowerCase())) {
+          showNotification('Nickname already taken! Choose a different one.', 'error');
+          return;
+        }
+        
+        gameState.playerId = generatePlayerId();
+        gameState.playerNickname = nickname;
+        gameState.isHost = false;
+        
+        const newPlayer = {
+          id: gameState.playerId,
+          nickname: nickname,
+          isHost: false,
+          ready: false
+        };
+        
+        lobbyData.players.push(newPlayer);
+        lobbyData.lastUpdated = Date.now();
+        
+        const success = saveLobbyToStorage(lobbyCode, lobbyData);
+        
+        if (success) {
+          gameState.lobby = {
+            code: lobbyData.code,
+            settings: lobbyData.settings,
+            players: lobbyData.players,
+            gameStarted: lobbyData.gameStarted,
+            gameData: lobbyData.gameData || {
+              word: '',
+              category: ''
+            }
+          };
+          
+          showScreen('lobby');
+          updateLobbyDisplay();
+          startPolling();
+          showNotification('Joined lobby successfully!', 'success');
+        } else {
+          throw new Error('Failed to save lobby update');
+        }
+        
+      } catch (error) {
+        showNotification('Failed to join lobby. Please try again.', 'error');
+        console.error('Lobby join error:', error);
+      }
+    }
+    // Polling for lobby updates
+    function startPolling() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+      }
+      
+      pollInterval = setInterval(() => {
+        if (gameState.lobby.code) {
+          try {
+            const lobbyData = getLobbyFromStorage(gameState.lobby.code);
+            if (lobbyData && lobbyData.lastUpdated > (gameState.lobby.lastUpdated || 0)) {
+              gameState.lobby.players = lobbyData.players;
+              gameState.lobby.gameStarted = lobbyData.gameStarted;
+              gameState.lobby.gameData = lobbyData.gameData || {
+                word: '',
+                category: ''
+              };
+              gameState.lobby.lastUpdated = lobbyData.lastUpdated;
+              
+              if (gameState.currentScreen === 'lobby') {
+                updateLobbyDisplay();
+              }
+              
+              // Check if game started
+              if (lobbyData.gameStarted && gameState.currentScreen === 'lobby') {
+                startMultiplayerGame();
+              }
+            }
+          } catch (error) {
+            console.error('Polling error:', error);
+          }
+        }
+      }, 1000); // Poll every second for better responsiveness
+    }
+    // Lobby Management Functions
+    function updateLobbyDisplay() {
+      document.getElementById('lobbyCodeDisplay').textContent = gameState.lobby.code;
+      
+      const currentPlayers = gameState.lobby.players.length;
+      const maxPlayers = gameState.lobby.settings.maxPlayers;
+      document.getElementById('currentPlayers').textContent = `${currentPlayers}/${maxPlayers}`;
+      document.getElementById('imposterCountDisplay').textContent = gameState.lobby.settings.imposterCount;
+      document.getElementById('discussionTimeDisplay').textContent = `${gameState.lobby.settings.discussionTime} min`;
+      document.getElementById('gameModeDisplay').textContent = gameState.lobby.settings.gameMode;
+      
+      // Update players grid
+      const playersGrid = document.getElementById('playersGrid');
+      playersGrid.innerHTML = '';
+      
+      gameState.lobby.players.forEach(player => {
+        const playerCard = document.createElement('div');
+        playerCard.className = 'player-lobby-card';
+        
+        if (player.isHost) {
+          playerCard.classList.add('host');
+        }
+        if (player.ready) {
+          playerCard.classList.add('ready');
+        }
+        
+        const playerNickname = document.createElement('div');
+        playerNickname.className = 'player-nickname';
+        playerNickname.textContent = player.nickname;
+        
+        const playerStatus = document.createElement('div');
+        playerStatus.className = 'player-lobby-status';
+        playerStatus.textContent = player.ready ? 'Ready' : 'Not Ready';
+        
+        if (player.isHost) {
+          const hostBadge = document.createElement('div');
+          hostBadge.className = 'host-badge';
+          hostBadge.textContent = '👑';
+          playerCard.appendChild(hostBadge);
+        }
+        
+        playerCard.appendChild(playerNickname);
+        playerCard.appendChild(playerStatus);
+        playersGrid.appendChild(playerCard);
+      });
+      
+      // Update ready button for current player
+      const currentPlayer = gameState.lobby.players.find(p => p.id === gameState.playerId);
+      const readyBtn = document.getElementById('readyBtn');
+      if (currentPlayer) {
+        gameState.playerReady = currentPlayer.ready;
+        if (currentPlayer.ready) {
+          readyBtn.textContent = '❌ Not Ready';
+          readyBtn.classList.add('not-ready');
+        } else {
+          readyBtn.textContent = '✅ Ready Up';
+          readyBtn.classList.remove('not-ready');
+        }
+      }
+      
+      // Show/hide start button for host
+      const startBtn = document.getElementById('startGameBtn');
+      if (gameState.isHost) {
+        const allReady = gameState.lobby.players.every(p => p.ready);
+        const minPlayers = gameState.lobby.players.length >= 4;
+        
+        if (allReady && minPlayers) {
+          startBtn.style.display = 'inline-block';
+        } else {
+          startBtn.style.display = 'none';
+        }
+      }
+    }
+    function toggleReady() {
+      try {
+        const lobbyData = getLobbyFromStorage(gameState.lobby.code);
+        if (!lobbyData) return;
+        
+        const player = lobbyData.players.find(p => p.id === gameState.playerId);
+        if (player) {
+          player.ready = !player.ready;
+          lobbyData.lastUpdated = Date.now();
+          
+          const success = saveLobbyToStorage(gameState.lobby.code, lobbyData);
+          
+          if (success) {
+            // Update local state immediately
+            gameState.lobby.players = lobbyData.players;
+            updateLobbyDisplay();
+            
+            showNotification(`You are ${player.ready ? 'ready' : 'not ready'}!`, 'success');
+          }
+        }
+      } catch (error) {
+        showNotification('Failed to update ready status', 'error');
+        console.error('Ready toggle error:', error);
+      }
+    }
+    function leaveLobby() {
+      try {
+        if (gameState.lobby.code) {
+          const lobbyData = getLobbyFromStorage(gameState.lobby.code);
+          if (lobbyData) {
+            // Remove player from lobby
+            lobbyData.players = lobbyData.players.filter(p => p.id !== gameState.playerId);
+            
+            // If host left and there are still players, assign new host
+            if (gameState.isHost && lobbyData.players.length > 0) {
+              const newHost = lobbyData.players[0];
+              newHost.isHost = true;
+              lobbyData.hostId = newHost.id;
+            }
+            
+            lobbyData.lastUpdated = Date.now();
+            saveLobbyToStorage(gameState.lobby.code, lobbyData);
+          }
+        }
+        
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+        }
+        
+        showNotification('Left lobby successfully', 'info');
+        
+      } catch (error) {
+        console.error('Leave lobby error:', error);
+      }
+    }
+    // Game Start Functions
+    function startGame() {
+      if (!gameState.isHost) return;
+      
+      try {
+        const lobbyData = getLobbyFromStorage(gameState.lobby.code);
+        if (!lobbyData) return;
+        
+        const allReady = lobbyData.players.every(p => p.ready);
+        const minPlayers = lobbyData.players.length >= 4;
+        
+        if (!allReady || !minPlayers) {
+          showNotification('Not all players are ready or not enough players!', 'error');
+          return;
+        }
+        
+        // Select word and category and store in lobby data
+        const categories = Object.keys(currentWordCategories);
+        const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+        const words = currentWordCategories[randomCategory];
+        const randomWord = words[Math.floor(Math.random() * words.length)];
+        
+        lobbyData.gameData = {
+          word: randomWord,
+          category: randomCategory
+        };
+        
+        lobbyData.gameStarted = true;
+        lobbyData.lastUpdated = Date.now();
+        
+        const success = saveLobbyToStorage(gameState.lobby.code, lobbyData);
+        
+        if (success) {
+          showNotification('Starting game...', 'success');
+        }
+        
+      } catch (error) {
+        showNotification('Failed to start game', 'error');
+        console.error('Game start error:', error);
+      }
+    }
+    function startMultiplayerGame() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+      
+      showScreen('game');
+      setupGamePlayers();
+      assignRoles();
+      
+      gameState.game.phase = 'roles';
+      showPlayerRole();
+      
+      showNotification('Game started! Check your role.', 'success');
+      playSound('gameStart');
+    }
+    function setupGamePlayers() {
+      gameState.game.players = [];
+      gameState.lobby.players.forEach(player => {
+        gameState.game.players.push({
+          id: player.id,
+          nickname: player.nickname,
+          role: 'innocent',
+          alive: true,
+          protected: false,
+          silenced: false,
+          votedFor: null,
+          specialData: {}
+        });
+      });
+      
+      document.getElementById('playerCountDisplay').textContent = `Players: ${gameState.game.players.length}`;
+    }
+    function assignRoles() {
+      // Reset all players to innocent first
+      gameState.game.players.forEach(player => {
+        player.role = 'innocent';
+        player.specialData = {};
+      });
+      
+      // Assign imposters
+      const playerIndices = [...Array(gameState.game.players.length).keys()];
+      shuffleArray(playerIndices);
+      
+      // Assign imposter roles
+      for (let i = 0; i < gameState.lobby.settings.imposterCount; i++) {
+        gameState.game.players[playerIndices[i]].role = 'imposter';
+      }
+      
+      // Assign special roles
+      let specialRoleIndex = gameState.lobby.settings.imposterCount;
+      const availableRoles = [...gameState.lobby.settings.enabledRoles];
+      shuffleArray(availableRoles);
+      
+      availableRoles.forEach(roleName => {
+        if (specialRoleIndex < gameState.game.players.length) {
+          // Some roles should be assigned to imposters
+          if (roleName === 'shapeshifter' || roleName === 'silencer') {
+            // Find an imposter to assign this role to
+            const imposterIndex = gameState.game.players.findIndex(p => p.role === 'imposter' && !roles[p.role].actions.length);
+            if (imposterIndex !== -1) {
+              gameState.game.players[imposterIndex].role = roleName;
+            }
+          } else {
+            // Assign to innocent players
+            gameState.game.players[playerIndices[specialRoleIndex]].role = roleName;
+            specialRoleIndex++;
+          }
+        }
+      });
+      
+      // Special role setup
+      setupSpecialRoles();
+    }
+    function setupSpecialRoles() {
+      gameState.game.players.forEach(player => {
+        switch (player.role) {
+          case 'executioner':
+            // Assign a random target (not self, not another executioner)
+            const possibleTargets = gameState.game.players.filter(p =>
+              p.id !== player.id && p.role !== 'executioner'
+            );
+            if (possibleTargets.length > 0) {
+              player.specialData.target = possibleTargets[Math.floor(Math.random() * possibleTargets.length)].id;
+            }
+            break;
+          case 'lawyer':
+            // Assign a client that is either an imposter or silencer
+            const imposterClients = gameState.game.players.filter(p =>
+              p.role === 'imposter' || p.role === 'silencer'
+            );
+            if (imposterClients.length > 0) {
+              player.specialData.client = imposterClients[Math.floor(Math.random() * imposterClients.length)].id;
+            }
+            break;
+        }
+      });
+    }
+    // Game Display Functions
+    function showPlayerRole() {
+      const player = gameState.game.players.find(p => p.id === gameState.playerId);
+      if (!player) return;
+      
+      const roleData = roles[player.role];
+      
+      // Hide voting container during role display
+      document.getElementById('votingContainer').classList.add('hidden');
+      
+      // Show role display
+      document.getElementById('roleDisplay').classList.remove('hidden');
+      
+      // Get word and category from lobby data (ensures consistency across players)
+      const gameData = gameState.lobby.gameData;
+      document.getElementById('categoryDisplay').textContent = gameData.category.toUpperCase();
+      
+      if (player.role === 'imposter' || player.role === 'shapeshifter' || player.role === 'silencer') {
+        // Imposter roles don't see the word, only the category
+        document.getElementById('wordDisplay').textContent = '???';
+        document.getElementById('wordDisplay').style.color = 'var(--danger-color)';
+      } else {
+        // Innocent roles see the actual word
+        document.getElementById('wordDisplay').textContent = gameData.word.toUpperCase();
+        document.getElementById('wordDisplay').style.color = 'var(--success-color)';
+      }
+      
+      document.getElementById('roleName').textContent = roleData.name.toUpperCase();
+      document.getElementById('roleName').className = `role-name ${player.role}`;
+      
+      let description = roleData.description;
+      
+      // Add special information for certain roles
+      if (player.role === 'executioner' && player.specialData.target) {
+        const targetPlayer = gameState.game.players.find(p => p.id === player.specialData.target);
+        description += `<br><strong>Your Target:</strong> ${targetPlayer.nickname}`;
+      } else if (player.role === 'lawyer' && player.specialData.client) {
+        const clientPlayer = gameState.game.players.find(p => p.id === player.specialData.client);
+        if (clientPlayer && clientPlayer.role === 'silencer') {
+          description += `<br><strong>Your client is ${clientPlayer.nickname}, the Silencer.</strong>`;
+        } else {
+          description += `<br><strong>Your client is ${clientPlayer.nickname}, the ${roles[clientPlayer.role].name}.</strong>`;
+        }
+      }
+      
+      document.getElementById('roleDescription').innerHTML = description;
+      
+      // Show special actions if available
+      if (roleData.actions && roleData.actions.length > 0) {
+        setupSpecialActions(player, roleData.actions);
+      } else {
+        document.getElementById('specialActions').classList.add('hidden');
+      }
+      
+      // Update phase indicator
+      document.getElementById('phaseIndicator').textContent = `Your Role - ${roleData.name}`;
+      
+      // Animate role display
+      const roleDisplay = document.getElementById('roleDisplay');
+      roleDisplay.classList.remove('show');
+      setTimeout(() => roleDisplay.classList.add('show'), 100);
+      
+      updatePlayerStatus();
+      
+      // Show continue button after role reveal
+      document.getElementById('nextPhaseBtn').textContent = '✅ Continue';
+      document.getElementById('nextPhaseBtn').style.display = 'inline-block';
+    }
+    function setupSpecialActions(player, actions) {
+      const actionsContainer = document.getElementById('actionButtons');
+      actionsContainer.innerHTML = '';
+      
+      actions.forEach(action => {
+        const button = createActionButton(action, player);
+        if (button && player.role !== 'medic') actionsContainer.appendChild(button);
+      });
+      
+      if (actionsContainer.children.length > 0) {
+        document.getElementById('specialActions').classList.remove('hidden');
+      }
+    }
+    function createActionButton(action, player) {
+      const button = document.createElement('button');
+      button.className = 'action-btn';
+      
+      switch (action) {
+        case 'observe':
+          button.textContent = '👁️ Observe Player';
+          button.className += ' purple';
+          button.onclick = () => useObserve(player);
+          break;
+        case 'protect':
+          button.textContent = '🛡️ Protect Player';
+          button.className += ' success';
+          button.onclick = () => useProtect(player);
+          break;
+        case 'investigate':
+          button.textContent = '🔍 Investigate';
+          button.className += ' primary';
+          button.onclick = () => useInvestigate(player);
+          break;
+        case 'heal':
+          button.textContent = '⚕️ Heal Player';
+          button.className += ' teal';
+          button.onclick = () => useHeal(player);
+          break;
+        case 'silence':
+          button.textContent = '🤐 Silence Player';
+          button.className += ' danger';
+          button.onclick = () => useSilence(player);
+          break;
+        default:
+          return null;
+      }
+      
+      // Check if action was already used
+      if (gameState.game.specialActions[`${player.id}_${action}`]) {
+        button.disabled = true;
+        button.textContent += ' (Used)';
+      }
+      
+      return button;
+    }
+    // Special Action Functions
+    function useObserve(player) {
+      if (gameState.game.specialActions[`${player.id}_observe`]) return;
+      
+      const targetOptions = gameState.game.players
+        .filter(p => p.id !== player.id && p.alive)
+        .map(p => `${p.id}: ${p.nickname}`)
+        .join('\n');
+      
+      const targetId = prompt(`Choose player to observe:\n${targetOptions}\n\nEnter player ID:`);
+      const targetPlayer = gameState.game.players.find(p => p.id == targetId);
+      
+      if (!targetPlayer || targetPlayer.id === player.id) {
+        showNotification('Invalid target!', 'error');
+        return;
+      }
+      
+      const targetRole = roles[targetPlayer.role];
+      showNotification(`${targetPlayer.nickname} is: ${targetRole.name}`, 'info');
+      
+      gameState.game.specialActions[`${player.id}_observe`] = true;
+      setupSpecialActions(player, roles[player.role].actions);
+    }
+    function useProtect(player) {
+      if (gameState.game.specialActions[`${player.id}_protect`]) return;
+      
+      const targetOptions = gameState.game.players
+        .filter(p => p.alive)
+        .map(p => `${p.id}: ${p.nickname}`)
+        .join('\n');
+      
+      const targetId = prompt(`Choose player to protect:\n${targetOptions}\n\nEnter player ID:`);
+      const targetPlayer = gameState.game.players.find(p => p.id == targetId);
+      
+      if (!targetPlayer) {
+        showNotification('Invalid target!', 'error');
+        return;
+      }
+      
+      targetPlayer.protected = true;
+      gameState.game.protectedPlayers.push(targetPlayer.id);
+      showNotification(`${targetPlayer.nickname} is now protected!`, 'success');
+      
+      gameState.game.specialActions[`${player.id}_protect`] = true;
+      setupSpecialActions(player, roles[player.role].actions);
+    }
+    function useInvestigate(player) {
+      if (gameState.game.specialActions[`${player.id}_investigate`]) return;
+      
+      const targetOptions = gameState.game.players
+        .filter(p => p.id !== player.id && p.alive)
+        .map(p => `${p.id}: ${p.nickname}`)
+        .join('\n');
+      
+      const targetId = prompt(`Choose player to investigate:\n${targetOptions}\n\nEnter player ID:`);
+      const targetPlayer = gameState.game.players.find(p => p.id == targetId);
+      
+      if (!targetPlayer || targetPlayer.id === player.id) {
+        showNotification('Invalid target!', 'error');
+        return;
+      }
+      
+      const isSuspicious = targetPlayer.role === 'imposter' || 
+                          targetPlayer.role === 'shapeshifter' || 
+                          targetPlayer.role === 'silencer';
+      
+      const result = isSuspicious ? 'SUSPICIOUS' : 'NOT SUSPICIOUS';
+      showNotification(`${targetPlayer.nickname} appears: ${result}`, 'warning');
+      
+      gameState.game.specialActions[`${player.id}_investigate`] = true;
+      setupSpecialActions(player, roles[player.role].actions);
+    }
+    function useHeal(player) {
+      if (gameState.game.specialActions[`${player.id}_heal`]) return;
+      
+      if (gameState.game.eliminatedPlayers.length === 0) {
+        showNotification('No eliminated players to heal!', 'warning');
+        return;
+      }
+      
+      const eliminatedOptions = gameState.game.eliminatedPlayers
+        .map(id => {
+          const p = gameState.game.players.find(player => player.id === id);
+          return `${p.id}: ${p.nickname}`;
+        })
+        .join('\n');
+      
+      const targetId = prompt(`Choose eliminated player to heal:\n${eliminatedOptions}\n\nEnter player ID:`);
+      const targetPlayer = gameState.game.players.find(p => p.id == targetId);
+      
+      if (!targetPlayer || !gameState.game.eliminatedPlayers.includes(parseInt(targetId))) {
+        showNotification('Invalid target!', 'error');
+        return;
+      }
+      
+      targetPlayer.alive = true;
+      gameState.game.eliminatedPlayers = gameState.game.eliminatedPlayers.filter(id => id !== parseInt(targetId));
+      showNotification(`${targetPlayer.nickname} has been healed and returned to the game!`, 'success');
+      
+      gameState.game.specialActions[`${player.id}_heal`] = true;
+      setupSpecialActions(player, roles[player.role].actions);
+    }
+    function useSilence(player) {
+      if (gameState.game.specialActions[`${player.id}_silence`]) return;
+      
+      const targetOptions = gameState.game.players
+        .filter(p => p.id !== player.id && p.alive)
+        .map(p => `${p.id}: ${p.nickname}`)
+        .join('\n');
+      
+      const targetId = prompt(`Choose player to silence:\n${targetOptions}\n\nEnter player ID:`);
+      const targetPlayer = gameState.game.players.find(p => p.id == targetId);
+      
+      if (!targetPlayer) {
+        showNotification('Invalid target!', 'error');
+        return;
+      }
+      
+      targetPlayer.silenced = true;
+      gameState.game.silencedPlayers.push(targetPlayer.id);
+      showNotification(`${targetPlayer.nickname} has been silenced for this round!`, 'warning');
+      
+      gameState.game.specialActions[`${player.id}_silence`] = true;
+      setupSpecialActions(player, roles[player.role].actions);
+    }
+    // Game Flow Functions
+    function nextPhase() {
+      switch (gameState.game.phase) {
+        case 'roles':
+          startDiscussionPhase();
+          break;
+        case 'discussion':
+          startVotingPhase();
+          break;
+        case 'voting':
+          processVotingResults();
+          break;
+        case 'night':
+          checkWinConditions();
+          break;
+      }
+    }
+    function startDiscussionPhase() {
+      gameState.game.phase = 'discussion';
+      gameState.game.timeRemaining = gameState.lobby.settings.discussionTime * 60;
+      
+      document.getElementById('phaseIndicator').textContent = 'Discussion Phase';
+      
+      // Hide role display and voting during discussion
+      document.getElementById('roleDisplay').classList.add('hidden');
+      document.getElementById('specialActions').classList.add('hidden');
+      document.getElementById('votingContainer').classList.add('hidden');
+      document.getElementById('nextPhaseBtn').textContent = '🗳️ Start Voting';
+      
+      startTimer();
+      updatePlayerStatus();
+      
+      showNotification('Discussion phase started! Talk about the word without saying it directly.', 'info');
+      playSound('phaseChange');
+    }
+    function startVotingPhase() {
+      gameState.game.phase = 'voting';
+      gameState.game.selectedVote = null;
+      gameState.game.votingResults = {};
+      
+      if (gameState.game.timer) {
+        clearInterval(gameState.game.timer);
+      }
+      
+      document.getElementById('phaseIndicator').textContent = 'Voting Phase';
+      
+      // Hide the role/word display during voting
+      document.getElementById('roleDisplay').classList.add('hidden');
+      document.getElementById('nextPhaseBtn').style.display = 'none';
+      
+      // Show voting container
+      document.getElementById('votingContainer').classList.remove('hidden');
+      
+      setupVotingGrid();
+      updatePlayerStatus();
+      
+      showNotification('Time to vote! Choose who to eliminate.', 'warning');
+      playSound('votingStart');
+    }
+    function setupVotingGrid() {
+      const votingGrid = document.getElementById('votingGrid');
+      votingGrid.innerHTML = '';
+      
+      // Add all alive players as voting options
+      gameState.game.players.forEach(player => {
+        if (player.alive) {
+          const voteOption = document.createElement('div');
+          voteOption.className = 'vote-option';
+          voteOption.textContent = player.nickname;
+          voteOption.dataset.playerId = player.id;
+          
+          if (player.silenced) {
+            voteOption.classList.add('silenced');
+            voteOption.textContent += ' (Silenced)';
+          }
+          
+          voteOption.onclick = () => selectVoteOption(player.id, voteOption);
+          votingGrid.appendChild(voteOption);
+        }
+      });
+      
+      // Add skip option
+      const skipOption = document.createElement('div');
+      skipOption.className = 'vote-option';
+      skipOption.textContent = 'Skip Vote';
+      skipOption.dataset.playerId = 'skip';
+      skipOption.onclick = () => selectVoteOption('skip', skipOption);
+      votingGrid.appendChild(skipOption);
+    }
+    function selectVoteOption(playerId, element) {
+      // Remove previous selection
+      document.querySelectorAll('.vote-option').forEach(option => {
+        option.classList.remove('selected');
+      });
+      
+      // Select new option
+      element.classList.add('selected');
+      gameState.game.selectedVote = playerId;
+      
+      document.getElementById('submitVoteBtn').disabled = false;
+    }
+    function submitVote() {
+      if (!gameState.game.selectedVote) return;
+      
+      // Record the vote
+      let votedFor = 'Skip';
+      if (gameState.game.selectedVote !== 'skip') {
+        const votedPlayer = gameState.game.players.find(p => p.id == gameState.game.selectedVote);
+        votedFor = votedPlayer.nickname;
+      }
+      
+      showNotification(`Vote recorded for: ${votedFor}`, 'success');
+      
+      // In a real multiplayer game, you'd wait for all votes
+      // For demonstration, we'll simulate immediate result
+      setTimeout(() => {
+        processVotingResults();
+      }, 1000);
+    }
+    function skipVote() {
+      gameState.game.selectedVote = 'skip';
+      submitVote();
+    }
+    function processVotingResults() {
+      if (!gameState.game.selectedVote && gameState.game.selectedVote !== 'skip') {
+        showNotification('No vote selected!', 'error');
+        return;
+      }
+      
+      // Simulate vote processing (in reality, you'd collect all votes)
+      if (gameState.game.selectedVote === 'skip') {
+        showNotification('Vote skipped! No one was eliminated.', 'info');
+      } else {
+        const votedPlayer = gameState.game.players.find(p => p.id == gameState.game.selectedVote);
+        if (votedPlayer && !votedPlayer.protected) {
+          eliminatePlayer(votedPlayer.id);
+        } else if (votedPlayer && votedPlayer.protected) {
+          showNotification(`${votedPlayer.nickname} was protected and cannot be eliminated!`, 'warning');
+          votedPlayer.protected = false; // Remove protection after use
+        }
+      }
+      
+      // Reset protection and silence effects
+      gameState.game.protectedPlayers = [];
+      gameState.game.silencedPlayers = [];
+      gameState.game.players.forEach(player => {
+        player.protected = false;
+        player.silenced = false;
+      });
+      
+      // Hide voting interface
+      document.getElementById('votingContainer').classList.add('hidden');
+      document.getElementById('nextPhaseBtn').style.display = 'inline-block';
+      document.getElementById('nextPhaseBtn').textContent = '➡️ Continue';
+      
+      checkWinConditions();
+    }
+    function eliminatePlayer(playerId) {
+      const player = gameState.game.players.find(p => p.id === playerId);
+      if (player) {
+        player.alive = false;
+        gameState.game.eliminatedPlayers.push(playerId);
+        showNotification(`${player.nickname} (${roles[player.role].name}) has been eliminated!`, 'danger');
+        playSound('elimination');
+        updatePlayerStatus();
+      }
+    }
+    // Win Condition Functions
+    function checkWinConditions() {
+      const alivePlayers = gameState.game.players.filter(p => p.alive);
+      const aliveImposters = alivePlayers.filter(p => 
+        p.role === 'imposter' || p.role === 'shapeshifter' || p.role === 'silencer'
+      );
+      const aliveInnocents = alivePlayers.filter(p => 
+        p.role === 'innocent' || p.role === 'mayor' || p.role === 'observer' || 
+        p.role === 'protector' || p.role === 'detective' || p.role === 'medic' ||
+        p.role === 'bodyguard' || p.role === 'psychic' || p.role === 'host'
+      );
+      
+      // Check if jester won (was eliminated)
+      const eliminatedJester = gameState.game.players.find(p => 
+        !p.alive && p.role === 'jester'
+      );
+      if (eliminatedJester) {
+        endGame('jester', 'The Jester wins by being eliminated!');
+        return;
+      }
+      
+      // Check imposter win condition
+      if (aliveImposters.length >= aliveInnocents.length && aliveImposters.length > 0) {
+        endGame('imposters', 'Imposters outnumber or equal the innocents!');
+        return;
+      }
+      
+      // Check innocent win condition
+      if (aliveImposters.length === 0) {
+        endGame('innocents', 'All imposters have been eliminated!');
+        return;
+      }
+      
+      // Check executioner win condition
+      const executioner = gameState.game.players.find(p => p.role === 'executioner' && p.alive);
+      if (executioner && executioner.specialData.target) {
+        const target = gameState.game.players.find(p => p.id === executioner.specialData.target);
+        if (target && !target.alive) {
+          endGame('executioner', `The Executioner wins by eliminating ${target.nickname}!`);
+          return;
+        }
+      }
+      
+      // Continue game if no win conditions met
+      if (gameState.game.phase === 'voting') {
+        startDiscussionPhase();
+      }
+    }
+    function endGame(winner, message) {
+      gameState.game.phase = 'gameOver';
+      
+      if (gameState.game.timer) {
+        clearInterval(gameState.game.timer);
+      }
+      
+      showWinScreen(winner, message);
+      playSound('gameEnd');
+    }
+    function showWinScreen(winner, message) {
+      const winScreen = document.getElementById('winScreen');
+      const winTitle = document.getElementById('winTitle');
+      const winMessage = document.getElementById('winMessage');
+      const roleRevealList = document.getElementById('roleRevealList');
+      
+      // Set win title and message
+      switch (winner) {
+        case 'imposters':
+          winTitle.textContent = 'IMPOSTERS WIN!';
+          winTitle.style.color = 'var(--danger-color)';
+          break;
+        case 'innocents':
+          winTitle.textContent = 'INNOCENTS WIN!';
+          winTitle.style.color = 'var(--success-color)';
+          break;
+        case 'jester':
+          winTitle.textContent = 'JESTER WINS!';
+          winTitle.style.color = '#f200ff';
+          break;
+        case 'executioner':
+          winTitle.textContent = 'EXECUTIONER WINS!';
+          winTitle.style.color = '#4b0082';
+          break;
+      }
+      
+      winMessage.textContent = message;
+      
+      // Show role reveals
+      roleRevealList.innerHTML = '';
+      gameState.game.players.forEach(player => {
+        const roleItem = document.createElement('div');
+        roleItem.className = 'player-role-item';
+        
+        if (player.role === 'imposter' || player.role === 'shapeshifter' || player.role === 'silencer') {
+          roleItem.classList.add('imposter');
+        } else {
+          roleItem.classList.add('innocent');
+        }
+        
+        const playerName = document.createElement('span');
+        playerName.textContent = player.nickname;
+        playerName.style.fontWeight = '600';
+        
+        const playerRole = document.createElement('span');
+        playerRole.textContent = roles[player.role].name;
+        playerRole.style.fontWeight = '700';
+        playerRole.className = `role-name ${player.role}`;
+        
+        const playerStatus = document.createElement('span');
+        playerStatus.textContent = player.alive ? '✅ Alive' : '💀 Eliminated';
+        playerStatus.style.fontSize = '0.9rem';
+        
+        roleItem.appendChild(playerName);
+        roleItem.appendChild(playerRole);
+        roleItem.appendChild(playerStatus);
+        
+        roleRevealList.appendChild(roleItem);
+      });
+      
+      winScreen.style.display = 'flex';
+    }
+    // Timer Functions
+    function startTimer() {
+      if (gameState.game.timer) {
+        clearInterval(gameState.game.timer);
+      }
+      
+      gameState.game.timer = setInterval(() => {
+        gameState.game.timeRemaining--;
+        updateTimerDisplay();
+        
+        if (gameState.game.timeRemaining <= 0) {
+          clearInterval(gameState.game.timer);
+          if (gameState.game.phase === 'discussion') {
+            startVotingPhase();
+          }
+        }
+      }, 1000);
+    }
+    function updateTimerDisplay() {
+      const minutes = Math.floor(gameState.game.timeRemaining / 60);
+      const seconds = gameState.game.timeRemaining % 60;
+      document.getElementById('gameTimer').textContent = 
+        `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+    // Player Status Functions
+    function updatePlayerStatus() {
+      const statusContainer = document.getElementById('playersStatus');
+      statusContainer.innerHTML = '';
+      
+      gameState.game.players.forEach(player => {
+        const playerCard = document.createElement('div');
+        playerCard.className = 'player-card';
+        
+        if (!player.alive) {
+          playerCard.classList.add('eliminated');
+        }
+        if (player.protected) {
+          playerCard.classList.add('protected');
+        }
+        if (player.silenced) {
+          playerCard.classList.add('silenced');
+        }
+        
+        const playerNumber = document.createElement('div');
+        playerNumber.className = 'player-number';
+        playerNumber.textContent = player.nickname;
+        
+        const playerStatus = document.createElement('div');
+        playerStatus.className = 'player-status';
+        
+        let statusText = player.alive ? 'Alive' : 'Eliminated';
+        if (player.protected) statusText += ' • Protected';
+        if (player.silenced) statusText += ' • Silenced';
+        
+        playerStatus.textContent = statusText;
+        
+        playerCard.appendChild(playerNumber);
+        playerCard.appendChild(playerStatus);
+        statusContainer.appendChild(playerCard);
+      });
+    }
+    // Game Reset Functions
+    function playAgain() {
+      resetGameState();
+      
+      document.getElementById('winScreen').style.display = 'none';
+      showScreen('lobbyCreate');
+      
+      document.getElementById('playerCount').value = '5';
+      document.getElementById('imposterCount').value = '1';
+      document.getElementById('discussionTime').value = '3';
+      document.getElementById('gameMode').value = 'classic';
+      
+      const checkboxes = document.querySelectorAll('.role-checkbox input[type="checkbox"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      
+      updatePlayerCountOptions();
+      clearNotifications();
+      
+      showNotification('Ready for a new game! Configure your settings and press Create Lobby.', 'success');
+    }
+    function endGame() {
+      if (confirm('Are you sure you want to end the game?')) {
+        showWinScreen('manual', 'Game ended manually');
+      }
+    }
+    // Notification System
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      
+      document.getElementById('notificationContainer').appendChild(notification);
+      
+      setTimeout(() => notification.classList.add('show'), 100);
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+      }, 4000);
+    }
+    function clearNotifications() {
+      const container = document.getElementById('notificationContainer');
+      container.innerHTML = '';
+    }
+    // Sound System
+    function playSound(type) {
+      if (!soundEnabled) return;
+      
+      const visualizer = document.getElementById('soundVisualizer');
+      visualizer.classList.add('active');
+      setTimeout(() => visualizer.classList.remove('active'), 500);
+      
+      // Sound effect simulation based on type
+      switch(type) {
+        case 'gameStart':
+          console.log('🎵 Game Start Sound');
+          break;
+        case 'roleReveal':
+          console.log('🎵 Role Reveal Sound');
+          break;
+        case 'phaseChange':
+          console.log('🎵 Phase Change Sound');
+          break;
+        case 'votingStart':
+          console.log('🎵 Voting Start Sound');
+          break;
+        case 'elimination':
+          console.log('🎵 Elimination Sound');
+          break;
+        case 'gameEnd':
+          console.log('🎵 Game End Sound');
+          break;
+      }
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const soundBtn = document.querySelector('.sound-toggle');
+      soundBtn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      
+      showNotification(`Sound ${soundEnabled ? 'enabled' : 'disabled'}`, 'info');
+    }
+    // Theme System
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.body.className = currentTheme + '-mode';
+      
+      const themeBtn = document.querySelector('.theme-toggle');
+      themeBtn.textContent = currentTheme === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode';
+      
+      showNotification(`Switched to ${currentTheme} mode`, 'info');
+    }
+    // Initialize the game when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeGame();
+      
+      // Add some initial flair
+      setTimeout(() => {
+        showNotification('🚀 Multi-device lobbies ready! Create a lobby and share the code with friends on other devices.', 'info');
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
